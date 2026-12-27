@@ -1,6 +1,6 @@
 ![TDA Business: invoices, products, clients and profit, on a computer and a phone](docs/cover.png)
 
-[![Open the app](https://img.shields.io/badge/Open_the_app-4f46e5?style=for-the-badge)](https://tda0.github.io/TDABUS/)
+[![Open the app](https://img.shields.io/badge/Open_the_app-4f46e5?style=for-the-badge)](https://tda0.github.io/TDA-Business/)
 
 TDA Business is an invoicing app for small shops and freelancers who sell in USD and LBP. It runs in the browser on phone and computer. Try it as a guest on one device, or create an account to sync your devices.
 
