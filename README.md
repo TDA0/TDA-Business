@@ -12,6 +12,12 @@ TDA Business is an invoicing app for small shops and freelancers who sell in USD
 - **See your profit:** reports by day, month and year, with your top clients and products
 - **Send it in their language:** invoices and messages in English or Arabic
 
+![Client balances and profit reports](docs/clients-and-reports.png)
+
+## On your phone
+
+![The Invoice, Catalog and Clients pages on a phone](docs/phone.png)
+
 ## Built with
 
 JavaScript, HTML and CSS, with a Cloudflare Worker and D1 database for accounts and sync.
@@ -20,4 +26,4 @@ JavaScript, HTML and CSS, with a Cloudflare Worker and D1 database for accounts 
 
 Made by [TDA](https://github.com/TDA0) · [YouTube](https://www.youtube.com/@TDA0)
 
-<sub>The picture shows sample data.</sub>
+<sub>The pictures show sample data.</sub>
