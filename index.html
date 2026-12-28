@@ -3742,7 +3742,7 @@
 <!-- Renders barcode images for printed labels (CODE128). Loaded from CDN —
      needs an internet connection the first time a page prints labels;
      everything else in this app keeps working offline without it. -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.12.3/JsBarcode.all.min.js"></script>
+<script src="vendor/JsBarcode-3.12.3.min.js"></script>
 </head>
 <body>
 
@@ -5566,7 +5566,7 @@
               <div class="modal-field">
                 <span class="field-label">${escapeHtml(f.label)}</span>
                 <div class="modal-image-row">
-                  <div class="modal-image-preview" id="mf_${f.id}_preview">${previewSrc ? `<img src="${previewSrc}" alt="">` : '<span class="modal-image-placeholder">🖼️</span>'}</div>
+                  <div class="modal-image-preview" id="mf_${f.id}_preview">${previewSrc ? `<img src="${escAttr(previewSrc)}" alt="">` : '<span class="modal-image-placeholder">🖼️</span>'}</div>
                   <div class="modal-image-controls">
                     <input type="file" accept="image/*" id="mf_${f.id}_file">
                     <button type="button" class="mini-btn danger" id="mf_${f.id}_remove" style="${previewSrc ? '' : 'display:none;'}">🗑️ Remove image</button>
@@ -6738,7 +6738,7 @@
       : '';
     const barcodePill = p.barcode ? `<span class="prod-barcode">#${escapeHtml(p.barcode)}</span>` : '';
     row.innerHTML = `
-      <span class="prod-tile">${p.image ? `<img src="${p.image}" alt="">` : CAT_ICONS.box}</span>
+      <span class="prod-tile">${p.image ? `<img src="${escAttr(p.image)}" alt="">` : CAT_ICONS.box}</span>
       <div class="product-info">
         <div class="product-name">${escapeHtml(p.name)}${p.type === 'voucher' ? '<span class="voucher-badge">details</span>' : ''}</div>
         <div class="prod-meta">
@@ -6796,7 +6796,7 @@
       <h3 class="category-title">
         <button type="button" class="category-toggle" aria-expanded="${isCollapsed ? 'false' : 'true'}" aria-controls="${bodyId}">
           <span class="cat-chev">${CAT_ICONS.chevron}</span>
-          <span class="cat-tile${cat.image ? ' has-img' : ''}" style="--h:${catTileHue(cat.id)}">${cat.image ? `<img src="${cat.image}" alt="">` : escapeHtml(catInitial(cat.name))}</span>
+          <span class="cat-tile${cat.image ? ' has-img' : ''}" style="--h:${catTileHue(cat.id)}">${cat.image ? `<img src="${escAttr(cat.image)}" alt="">` : escapeHtml(catInitial(cat.name))}</span>
           <span class="cat-info">
             <span class="cat-name">${escapeHtml(cat.name)}</span>
             <span class="cat-meta">${metaParts.join(', ')}</span>
@@ -7017,7 +7017,8 @@
   function escapeHtml(s){
     const d = document.createElement('div');
     d.textContent = s;
-    return d.innerHTML;
+    // Quotes too: many names go inside attributes, where a quote would end the value.
+    return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   // ---------- Barcode scanning ----------
@@ -7516,10 +7517,8 @@
     for(let i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) >>> 0; }
     return CL_HUES[h % CL_HUES.length];
   }
-  // escapeHtml() leaves quotes alone, which is fine in text but not inside attributes.
-  function escAttr(s){
-    return escapeHtml(String(s == null ? '' : s)).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  // For attributes, where null and undefined should be empty.
+  function escAttr(s){ return escapeHtml(String(s == null ? '' : s)); }
   // Leftover fractions of a cent (floating-point dust) count as settled, so nobody
   // ever shows up as "owes $0.00".
   function clBalanceKind(c){
@@ -8378,7 +8377,7 @@
         row.setAttribute('aria-label', 'Add ' + p.name + ', ' + fmtUsd(p.priceUsd));
         row.innerHTML = `
           <div class="pick-row-left">
-            ${p.image ? `<img class="pick-thumb" src="${p.image}" alt="">` : ''}
+            ${p.image ? `<img class="pick-thumb" src="${escAttr(p.image)}" alt="">` : ''}
             <div class="pick-name">${escapeHtml(p.name)}${p.type === 'voucher' ? '<span class="voucher-badge">details</span>' : ''}</div>
           </div>
           <div class="pick-price"><b>${fmtUsd(p.priceUsd)}</b><span>${fmtLbp(p.priceUsd * state.rate.value)}</span></div>
@@ -9138,7 +9137,7 @@
       const isOpen = el.classList.contains('expanded');
       el.innerHTML = `
         <div class="line-top">
-          ${p.image ? `<img class="line-thumb" src="${p.image}" alt="">` : ''}
+          ${p.image ? `<img class="line-thumb" src="${escAttr(p.image)}" alt="">` : ''}
           <div class="line-main">
             <div class="line-name">${escapeHtml(p.name)}${p.type === 'voucher' ? '<span class="voucher-badge">details</span>' : ''}${lineDiscount ? '<span class="discount-badge">' + escapeHtml(discountSummaryText(line)) + '</span>' : ''}</div>
             <div class="line-unit">${fmtUsd(p.priceUsd)} each</div>
@@ -10380,7 +10379,7 @@
     const d = new Date(s.date);
     const dateStr = d.toLocaleDateString(t.dateLocale, { year:'numeric', month:'short', day:'numeric' });
     let html = '';
-    if(set.logo) html += `<img class="pr-logo" src="${set.logo}" alt="logo">`;
+    if(set.logo) html += `<img class="pr-logo" src="${escAttr(set.logo)}" alt="logo">`;
     html += `<div class="pr-center">`;
     html += `<div class="pr-eyebrow">${escapeHtml(t.invoice.replace(/\*/g, ''))}</div>`;
     html += `<div class="pr-title">${escapeHtml(invTxt(set,'headerTitle',lang) || 'Invoice')}</div>`;
@@ -11579,7 +11578,7 @@
     // ---- Header ----
     html += '<div class="rp2-header">';
     html += '<div class="rp2-header-left">';
-    if(s.logo) html += `<img class="rp2-logo" src="${s.logo}" alt="logo">`;
+    if(s.logo) html += `<img class="rp2-logo" src="${escAttr(s.logo)}" alt="logo">`;
     html += '<div class="rp2-header-text">';
     html += `<h1>${escapeHtml(businessName)}</h1>`;
     const subBits = [s.headerSubtitle, s.address, s.phone].filter(Boolean).map(escapeHtml);
@@ -12069,7 +12068,7 @@
     $('#setAddressAr').value = s.addressAr || '';
     $('#setFooterNoteAr').value = s.footerNoteAr || '';
     const preview = $('#logoPreview');
-    preview.innerHTML = s.logo ? `<img src="${s.logo}" alt="logo">` : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l3 3v17l-3-2-3 2-3-2-3 2V2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg>';
+    preview.innerHTML = s.logo ? `<img src="${escAttr(s.logo)}" alt="logo">` : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l3 3v17l-3-2-3 2-3-2-3 2V2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="13" y2="15"/></svg>';
     $all('#paperWidthBtns button').forEach(b => {
       const on = b.dataset.width === String(s.paperWidth);
       b.classList.toggle('ghost', !on);
@@ -12655,7 +12654,7 @@
     const timeStr = now.toLocaleTimeString(t.dateLocale, { hour:'numeric', minute:'2-digit', second:'2-digit' });
 
     let html = '';
-    if(s.logo) html += `<img class="pr-logo" src="${s.logo}" alt="logo">`;
+    if(s.logo) html += `<img class="pr-logo" src="${escAttr(s.logo)}" alt="logo">`;
     html += `<div class="pr-center">`;
     html += `<div class="pr-eyebrow">${escapeHtml(t.invoice.replace(/\*/g, ''))}</div>`;
     html += `<div class="pr-title">${escapeHtml(invTxt(s,'headerTitle',lang) || 'Invoice')}</div>`;

@@ -1,0 +1,10 @@
+# Proposes updates of the publishing steps as pull requests. Nothing is published without a merge.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
